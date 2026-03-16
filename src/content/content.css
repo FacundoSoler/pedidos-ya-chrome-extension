@@ -1,0 +1,70 @@
+.py-enhanced {
+    border-style: none;
+    border: none;
+    padding: 12px;
+    margin-bottom: 12px;
+    margin: 0px 30px 0px 20px;
+}
+
+.review {
+    margin-bottom: 10px;
+}
+
+.reviewStar {
+    margin-right: 2px;
+}
+
+.reviewCommentary {
+    margin: 10px 0px 10px 0px;
+}
+
+.reviewOrderItems {
+    display: flex;
+    flex-direction: column;
+    border: solid 1px white;
+    border-radius: 10px;
+    margin-top: 10px;
+    padding: 8px 12px;
+}
+
+.orderItems {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+
+.image-preview {
+    position: relative;
+    display: inline-block;
+}
+
+.image-preview .preview {
+    position: absolute;
+    top: 50%;
+    left: 120%;
+    transform: translateY(-50%);
+    
+    width: 120px; /* or 50% of original if you know it */
+    height: auto;
+
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    background: white;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 9999;
+}
+
+.image-preview:hover .preview {
+    opacity: 1;
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.15);
+    margin: 8px 0;
+}

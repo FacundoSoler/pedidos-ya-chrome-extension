@@ -1,0 +1,64 @@
+{
+    "manifest_version": 3,
+    "description": "Pedidos Ya Extension Chrome",
+    "name": "Pedidos Ya Chrome Extension",
+    "version": "1.0.0",
+    "permissions": [
+        "activeTab",
+        "tabs",
+        "webRequest"
+    ],
+    "host_permissions": [
+        "https://*.pedidosya.com.ar/*",
+        "https://*.pedidosya.com.bo/*",
+        "https://*.pedidosya.cl/*",
+        "https://*.pedidosya.co/*",
+        "https://*.pedidosya.cr/*",
+        "https://*.pedidosya.com.do/*",
+        "https://*.pedidosya.com.ec/*",
+        "https://*.pedidosya.com.sv/*",
+        "https://*.pedidosya.com.gt/*",
+        "https://*.pedidosya.hn/*",
+        "https://*.pedidosya.com.ni/*",
+        "https://*.pedidosya.com.pa/*",
+        "https://*.pedidosya.com.py/*",
+        "https://*.pedidosya.pe/*",
+        "https://*.pedidosya.com.uy/*",
+        "https://*.pedidosya.com.ve/*"
+    ],
+    "content_scripts": [
+        {
+            "js": [
+                "content.js"
+            ],
+            "css": [
+                "assets/content.css"
+            ],
+            "matches": [
+                "https://*.pedidosya.com.ar/*",
+                "https://*.pedidosya.com.bo/*",
+                "https://*.pedidosya.cl/*",
+                "https://*.pedidosya.co/*",
+                "https://*.pedidosya.cr/*",
+                "https://*.pedidosya.com.do/*",
+                "https://*.pedidosya.com.ec/*",
+                "https://*.pedidosya.com.sv/*",
+                "https://*.pedidosya.com.gt/*",
+                "https://*.pedidosya.hn/*",
+                "https://*.pedidosya.com.ni/*",
+                "https://*.pedidosya.com.pa/*",
+                "https://*.pedidosya.com.py/*",
+                "https://*.pedidosya.pe/*",
+                "https://*.pedidosya.com.uy/*",
+                "https://*.pedidosya.com.ve/*"
+            ],
+            "run_at": "document_start"
+        }
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "action": {
+        "default_popup": "src/popup/popup-ui.html"
+    }
+}
