@@ -1,7 +1,55 @@
 <script setup lang="ts">
 import { appState } from './store';
+import { computed, ref } from 'vue';
 import starFull from '../../assets/review-full-star.svg';
 import starEmpty from '../../assets/review-empty-star.svg';
+
+const selectedProduct = ref('');
+const averageProductStars = ref(0);
+
+const productsForFilter = computed(() => {
+    const ordersData = appState.backgroundData;
+    const productCounts = new Map<string, number>();
+    
+    ordersData.flatMap(order => order.items).forEach(item => {
+        const name = item.name;
+        productCounts.set(name, (productCounts.get(name) || 0) + 1);
+    })
+
+    // return Array.from(productCounts, ([name, count]) => ({ name, count}))
+    //     .sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+     return Array.from(productCounts, ([name, count]) => ({ name, count}))
+        .sort((a,b) => b.count - a.count );
+})
+
+const filteredBackgroundData = computed(() => {
+    const allReviews = appState.backgroundData;
+
+    if (!selectedProduct.value) return allReviews;
+
+    const allProductScores = allReviews.filter(review => review.items?.some(item => item.name === selectedProduct.value)).map(x => x.pillRating);
+
+    averageProductStars.value = 0;
+
+    if (allProductScores.length > 0) {
+        const totalScore = allProductScores.reduce((acc, x) => acc + x, 0);
+        
+        const average = totalScore / allProductScores.length;
+        averageProductStars.value = Number(average.toFixed(2));
+    } else {
+        averageProductStars.value = 0;
+    }
+
+    return allReviews.filter(review => 
+        review.items?.some(item => item.name === selectedProduct.value)
+    )
+})
+
+const productFilterSelected = (event: Event) => {
+    const target = event.target as HTMLSelectElement;
+    selectedProduct.value = target.value;
+}
+
 </script>
 
 <template>
@@ -9,7 +57,15 @@ import starEmpty from '../../assets/review-empty-star.svg';
         <h2 class="newReviewsSection">
             Reviews Detalladas - (Experiencia Mejorada - NUEVO)
         </h2>
-        <div class="review" v-for="review in appState.backgroundData">
+
+        <select @change="productFilterSelected($event)" id="productsFilter">
+            <option value=""> --- TODOS LOS PRODUCTOS --- </option>
+            <option v-for="product in productsForFilter"  :value="product.name">{{ product.name + ` (${product.count} pedido/s)` }}</option>
+        </select>
+
+        <p v-if="selectedProduct">{{ `Promedio puntaje: ${averageProductStars}` }}</p>
+
+        <div class="review" v-for="review in filteredBackgroundData">
             <div class="reviewRow">
                 <div>
                     <img style="border-radius: 50%;" width="32px" height="32px" :src="review.userAvatar">
@@ -57,6 +113,7 @@ import starEmpty from '../../assets/review-empty-star.svg';
         </h2>
     </section>
 </template>
+
 <style lang="scss">
 .newReviewsSection {
     font-size: 14px;
@@ -86,6 +143,10 @@ import starEmpty from '../../assets/review-empty-star.svg';
     white-space: nowrap;
     margin-left: 10px;
     }
+}
+
+#productsFilter {
+    margin-bottom: 20px;
 }
 
 .reviewContent {

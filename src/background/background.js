@@ -46,9 +46,7 @@ async function startPagination(url, tabId) {
             }
 
             delayMs = 250;
-
             const data = await res.json();
-
             if (!data.reviews || data.reviews.length === 0) {
                 break;
             }
