@@ -1,69 +1,25 @@
-<script setup lang="ts">
-import { appState } from './store';
-import { computed, ref } from 'vue';
-import starFull from '../../assets/review-full-star.svg';
-import starEmpty from '../../assets/review-empty-star.svg';
-
-const selectedProduct = ref('');
-const averageProductStars = ref(0);
-
-const productsForFilter = computed(() => {
-    const ordersData = appState.backgroundData;
-    const productCounts = new Map<string, number>();
-    
-    ordersData.flatMap(order => order.items).forEach(item => {
-        const name = item.name;
-        productCounts.set(name, (productCounts.get(name) || 0) + 1);
-    })
-
-    // return Array.from(productCounts, ([name, count]) => ({ name, count}))
-    //     .sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-     return Array.from(productCounts, ([name, count]) => ({ name, count}))
-        .sort((a,b) => b.count - a.count );
-})
-
-const filteredBackgroundData = computed(() => {
-    const allReviews = appState.backgroundData;
-
-    if (!selectedProduct.value) return allReviews;
-
-    const allProductScores = allReviews.filter(review => review.items?.some(item => item.name === selectedProduct.value)).map(x => x.pillRating);
-
-    averageProductStars.value = 0;
-
-    if (allProductScores.length > 0) {
-        const totalScore = allProductScores.reduce((acc, x) => acc + x, 0);
-        
-        const average = totalScore / allProductScores.length;
-        averageProductStars.value = Number(average.toFixed(2));
-    } else {
-        averageProductStars.value = 0;
-    }
-
-    return allReviews.filter(review => 
-        review.items?.some(item => item.name === selectedProduct.value)
-    )
-})
-
-const productFilterSelected = (event: Event) => {
-    const target = event.target as HTMLSelectElement;
-    selectedProduct.value = target.value;
-}
-
-</script>
-
 <template>
     <section class="py-enhanced">
         <h2 class="newReviewsSection">
             Reviews Detalladas - (Experiencia Mejorada - NUEVO)
         </h2>
 
-        <select @change="productFilterSelected($event)" id="productsFilter">
-            <option value=""> --- TODOS LOS PRODUCTOS --- </option>
-            <option v-for="product in productsForFilter"  :value="product.name">{{ product.name + ` (${product.count} pedido/s)` }}</option>
+        <select @change="ordersFilterSelected($event)" name="" id="">
+            <option value="0">{{ `--- TODAS LAS ORDENES (${appState.backgroundData.length}) ---` }}</option>
+            <option v-for="ordersQuantity in ordersFilterOptions" :value=ordersQuantity>{{ `${ordersQuantity} ordenes`
+            }}</option>
         </select>
 
-        <p v-if="selectedProduct">{{ `Promedio puntaje: ${averageProductStars}` }}</p>
+        <select @change="productFilterSelected($event)" id="productsFilter">
+            <option value=""> --- TODOS LOS PRODUCTOS --- </option>
+            <option v-for="product in productsFilterOptions" :value="product.name">{{ product.name + ` (${product.count}
+                pedido/s)` }}</option>
+        </select>
+
+        <div v-if="selectedProduct" id="averageProductStars">
+            <img class="reviewStar" :src="starFull" v-for="n in roundedAverageProductStars" :key="`full-${n}`">
+            <p>{{ `Promedio puntaje: ${averageProductStars}` }}</p>
+        </div>
 
         <div class="review" v-for="review in filteredBackgroundData">
             <div class="reviewRow">
@@ -75,8 +31,7 @@ const productFilterSelected = (event: Event) => {
                     <div class="reviewHeader">
                         <div class="userNameAndStars">
                             <div class="userName">{{ review.userName }}</div>
-                            <img class="reviewStar" :src="starFull" v-for="n in review.pillRating"
-                                :key="`full-${n}`">
+                            <img class="reviewStar" :src="starFull" v-for="n in review.pillRating" :key="`full-${n}`">
                             <img class="reviewStar" :src="starEmpty" v-for="n in (5 - review.pillRating)"
                                 :key="`empty-${n}`">
                         </div>
@@ -114,6 +69,81 @@ const productFilterSelected = (event: Event) => {
     </section>
 </template>
 
+<script setup lang="ts">
+import { appState } from './store';
+import { computed, ref } from 'vue';
+import starFull from '../../assets/review-full-star.svg';
+import starEmpty from '../../assets/review-empty-star.svg';
+
+const selectedProduct = ref('');
+const averageProductStars = ref(1);
+const orderNumbersTiers = ref<number[]>([10, 25, 50, 100, 250, 500]);
+const selectedOrdersRange = ref(0);
+
+const ordersFilterOptions = computed(() => {
+    const availableOrderTierOptions = orderNumbersTiers.value.filter(x => x < appState.backgroundData.length);
+    return availableOrderTierOptions;
+});
+
+const reviewsInOrdersRange = computed(() => {
+    const allReviews = appState.backgroundData;
+    const range = selectedOrdersRange.value;
+
+    if (range === 0) return allReviews;
+    return allReviews.slice(0, range);
+})
+
+const productsFilterOptions = computed(() => {
+    const rangeFilteredOrders = reviewsInOrdersRange;
+    const productCountsMap = new Map<string, number>();
+
+    rangeFilteredOrders.value.flatMap(order => order.items).forEach(item => {
+        const name = item.name;
+        productCountsMap.set(name, (productCountsMap.get(name) || 0) + 1);
+    })
+
+    return Array.from(productCountsMap, ([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count);
+})
+
+const filteredBackgroundData = computed(() => {
+    let filteredReviews = reviewsInOrdersRange.value;
+
+    if (!selectedProduct.value) return filteredReviews;
+
+    return filteredReviews = filteredReviews.filter(review =>
+        review.items?.some(item => item.name === selectedProduct.value)
+    );
+});
+
+const filteredRatings = computed(() => {
+    console.log('called filteredRatings');
+    averageProductStars.value = 0;
+
+    const allProductScores = filteredBackgroundData.value.filter(review => review.items?.some(item => item.name === selectedProduct.value)).map(x => x.pillRating);
+    if (allProductScores.length > 0) {
+        const totalScore = allProductScores.reduce((acc, x) => acc + x, 0);
+        const average = totalScore / allProductScores.length;
+        averageProductStars.value = Number(average.toFixed(2));
+    }
+})
+
+const roundedAverageProductStars = computed(() => {
+    return Math.round(averageProductStars.value);
+})
+
+const productFilterSelected = (event: Event) => {
+    const target = event.target as HTMLSelectElement;
+    selectedProduct.value = target.value;
+}
+
+const ordersFilterSelected = (event: Event) => {
+    const target = event.target as HTMLSelectElement;
+    selectedOrdersRange.value = parseInt(target.value);
+}
+
+</script>
+
 <style lang="scss">
 .newReviewsSection {
     font-size: 14px;
@@ -135,17 +165,23 @@ const productFilterSelected = (event: Event) => {
         margin-right: 5px;
     }
 
-    .reviewStar {
-        width:"12px";
-    }
-
     .reviewDate {
-    white-space: nowrap;
-    margin-left: 10px;
+        white-space: nowrap;
+        margin-left: 10px;
     }
 }
 
-#productsFilter {
+.reviewStar {
+    width: "12px";
+}
+
+.reviewHalfStar {
+    clip-path: inset(0 50% 0 0);
+    margin-right: -8px;
+}
+
+#productsFilter,
+#averageProductStars {
     margin-bottom: 20px;
 }
 
