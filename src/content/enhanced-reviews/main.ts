@@ -34,10 +34,8 @@ function waitForBody(): Promise<HTMLElement> {
         if (document.body) return resolve(document.body as HTMLBodyElement)
 
         const bodyObserver = new MutationObserver(() => {
-            console.log('ABOUT TO DETECT DOCUMENT BODY Existance');
 
             if (document.body) {
-                console.log('DOCUMENT BODY DETECTED !!!');
                 bodyObserver.disconnect();
                 resolve(document.body as HTMLBodyElement);
             }

@@ -8,7 +8,8 @@ chrome.webRequest.onCompleted.addListener(
     },
     {
         urls: [
-            "https://www.pedidosya.com.ar/v1/partners/*/reviews*"
+            "https://www.pedidosya.com.ar/v1/partners/*/reviews*",
+            "https://www.pedidosya.com.bo/v1/partners/*/reviews*"
         ],
         types: ["xmlhttprequest"]
     }
@@ -46,9 +47,7 @@ async function startPagination(url, tabId) {
             }
 
             delayMs = 250;
-
             const data = await res.json();
-
             if (!data.reviews || data.reviews.length === 0) {
                 break;
             }
