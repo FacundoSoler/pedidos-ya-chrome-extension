@@ -1,5 +1,6 @@
 import { appState } from './enhanced-reviews/store'
 import './enhanced-reviews/main.ts'
+import './menu-sort/main.ts'
 import './content.css'
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
