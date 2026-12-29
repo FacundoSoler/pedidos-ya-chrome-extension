@@ -8,7 +8,8 @@ chrome.webRequest.onCompleted.addListener(
     },
     {
         urls: [
-            "https://www.pedidosya.com.ar/v1/partners/*/reviews*"
+            "https://www.pedidosya.com.ar/v1/partners/*/reviews*",
+            "https://www.pedidosya.com.bo/v1/partners/*/reviews*"
         ],
         types: ["xmlhttprequest"]
     }
